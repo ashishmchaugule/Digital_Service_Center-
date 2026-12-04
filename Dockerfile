@@ -1,11 +1,9 @@
 FROM node:20-alpine
 WORKDIR /app
 COPY package*.json ./
-RUN npm install --omit=dev
+RUN npm install --omit=dev && mkdir -p public
 COPY server.js ./
-COPY index.html ./
-COPY passport.html ./
-COPY janhit.html ./
+COPY index.html passport.html janhit.html ./public/
 ENV NODE_ENV=production
 EXPOSE 10000
 CMD ["npm","start"]
