@@ -18,13 +18,16 @@ const services=[
 ["🪪","आधार कार्ड","कागदपत्रे","आधारशी संबंधित अधिकृत माहिती व सेवा.","https://uidai.gov.in/"],
 ["🗳️","मतदार कार्ड","कागदपत्रे","मतदार नोंदणी व मतदार सेवा.","https://voters.eci.gov.in/"],
 ["📄","जन्म / मृत्यू प्रमाणपत्र","कागदपत्रे","जन्म व मृत्यू नोंदणीविषयी माहिती. स्थानिक पोर्टलनुसार सेवा बदलू शकते.","https://crsorgi.gov.in/"],
-["📑","जात / उत्पन्न / रहिवासी प्रमाणपत्र","कागदपत्रे","राज्याच्या अधिकृत सेवा पोर्टलवरून प्रमाणपत्र अर्ज.","https://aaplesarkar.mahaonline.gov.in/"],
+["📑","उत्पन्न प्रमाणपत्र","कागदपत्रे","उत्पन्न प्रमाणपत्रासाठी ग्राहक नोंदणी व कागदपत्रे.","https://aaplesarkar.mahaonline.gov.in/"],
+["📑","जात / रहिवासी प्रमाणपत्र","कागदपत्रे","राज्याच्या अधिकृत सेवा पोर्टलवरून प्रमाणपत्र अर्ज.","https://aaplesarkar.mahaonline.gov.in/"],
 ["🚘","ड्रायव्हिंग लायसन्स","प्रवास व वाहन","लर्निंग/ड्रायव्हिंग लायसन्स व वाहन सेवा.","https://parivahan.gov.in/"],
 ["🏷️","FASTag","प्रवास व वाहन","FASTag संबंधित माहिती व सेवा.","https://www.npci.org.in/"],
 ["✈️","विमान तिकीट बुकिंग","प्रवास व वाहन","विमान प्रवासासाठी तिकीट बुकिंग माहिती.","https://www.air.irctc.co.in/"],
 ["🚆","रेल्वे तिकीट (IRCTC)","प्रवास व वाहन","रेल्वे तिकीट बुकिंग.","https://www.irctc.co.in/"],
+["🔥","गॅस सबसिडी","इतर सेवा","LPG गॅस सबसिडीविषयी ग्राहक नोंदणी.","https://mylpg.in/"],
 ["🔥","गॅस बुकिंग","इतर सेवा","LPG गॅस बुकिंगसाठी संबंधित सेवा.","https://mylpg.in/"],
 ["🏦","बँकिंग सेवा","बँकिंग व विमा","बँकिंग सेवांची माहिती; उपलब्धता बँक/सेवा प्रदात्यानुसार.","https://www.rbi.org.in/"],
+["💸","LPG / AEPS पैसे काढणे","बँकिंग व विमा","पैसे काढण्याच्या सेवेसाठी ग्राहक नोंदणी; अधिकृत सेवा प्रदात्याच्या अटी लागू.","https://digitalseva.csc.gov.in/"],
 ["💸","AEPS / पैसे काढणे","बँकिंग व विमा","आधार आधारित बँकिंग सेवांची माहिती.","https://uidai.gov.in/"],
 ["📲","DigiPay / डिजिटल पेमेंट","बँकिंग व विमा","डिजिटल पेमेंट व CSC सेवा माहिती.","https://digitalseva.csc.gov.in/"],
 ["🛡️","विमा सेवा","बँकिंग व विमा","विमा योजनांची माहिती.","https://www.policyholder.gov.in/"],
@@ -39,6 +42,6 @@ const services=[
 ];
 const grid=document.getElementById('grid'),search=document.getElementById('search'),category=document.getElementById('category');
 function render(){let q=search.value.toLowerCase(),c=category.value;let list=services.filter(s=>(!c||s[2]===c)&&(!q||s[1].toLowerCase().includes(q)||s[3].toLowerCase().includes(q)));grid.innerHTML=list.map(s=>'<button class="tile" aria-label="'+s[1]+'"><span class="ico">'+s[0]+'</span><strong>'+s[1]+'</strong><small>'+s[2]+'</small></button>').join('');document.getElementById('count').textContent=list.length+' सेवा';[...grid.children].forEach((b,i)=>b.addEventListener('click',()=>openService(list[i])));}
-function openService(s){if(s[1]==='पासपोर्ट सेवा'){window.location.href='/passport.html';return;}window.location.href=s[4];}
+function openService(s){if(s[1]==='पासपोर्ट सेवा'){window.location.href='/passport.html';return;}window.location.href='/service-registration.html?service='+encodeURIComponent(s[1]);}
 search.addEventListener('input',render);category.addEventListener('change',render);render();
 </script></body></html>
