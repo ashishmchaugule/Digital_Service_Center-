@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="mr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Service Registration | Digital Service Center</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#18263a;font-family:Arial,"Noto Sans Devanagari",sans-serif}.top{background:linear-gradient(120deg,#10366d,#1768c5);color:#fff;padding:22px 5%}.top a{color:white}.wrap{max-width:900px;margin:25px auto;padding:0 14px}.card{background:#fff;border:1px solid #dce5f0;border-radius:16px;overflow:hidden}.head{background:#eaf2fc;padding:20px 24px}.body{padding:22px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.field label{display:block;font-weight:700;margin:0 0 6px}.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #cbd7e5;border-radius:8px;font:inherit}.field textarea{min-height:82px}.section{font-weight:800;color:#123b75;border-bottom:2px solid #f28b22;padding-bottom:8px;margin:24px 0 14px}.btn{border:0;border-radius:9px;padding:12px 16px;background:#1768c5;color:#fff;font-weight:700;cursor:pointer}.note{background:#fff7e7;border:1px solid #f0d6a6;border-radius:9px;padding:12px;line-height:1.5;font-size:13px}.result{display:none;background:#e9f8ef;border:1px solid #a9dfbb;padding:15px;border-radius:10px;margin-top:16px}.error{color:#b42318}.muted{color:#66758a;font-size:13px}@media(max-width:600px){.body{padding:15px}.head{padding:17px}}
+</style></head><body>
+<header class="top"><a href="/">← Digital Service Center</a><h1 id="pageTitle">Service Registration Form</h1><div>ग्राहक नोंदणी व कागदपत्रे</div></header>
+<main class="wrap"><section class="card"><div class="head"><h2 id="formTitle" style="margin:0 0 6px">Registration Form</h2><div class="muted">नवीन ग्राहकाची माहिती भरा. आवश्यक कागदपत्रे एकाच वेळी निवडा.</div></div><div class="body">
+<form id="regForm" enctype="multipart/form-data">
+<input type="hidden" name="serviceName" id="serviceName">
+<h3 class="section">01. ग्राहकाची माहिती</h3><div class="grid">
+<div class="field"><label>पूर्ण नाव *</label><input name="fullName" required maxlength="120"></div>
+<div class="field"><label>मोबाईल नंबर *</label><input name="mobile" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" required></div>
+<div class="field"><label>ईमेल</label><input name="email" type="email"></div>
+<div class="field"><label>जन्मतारीख</label><input name="dob" type="date"></div>
+<div class="field"><label>सेवेसाठी आवश्यक क्रमांक (लागू असल्यास)</label><input name="referenceNumber" maxlength="80" placeholder="उदा. ग्राहक / अर्ज / खाते संदर्भ क्रमांक"></div>
+<div class="field"><label>जिल्हा / तालुका</label><input name="location"></div>
+<div class="field" style="grid-column:1/-1"><label>संपूर्ण पत्ता *</label><textarea name="address" required></textarea></div>
+<div class="field" style="grid-column:1/-1"><label>अतिरिक्त माहिती</label><textarea name="notes" placeholder="या सेवेसाठी लागणारी इतर माहिती"></textarea></div>
+</div>
+<h3 class="section">02. कागदपत्रे अपलोड करा</h3>
+<div class="note">एका वेळी जास्तीत जास्त 10 फाइल्स निवडा. PDF, JPG किंवा PNG; प्रत्येक फाइल कमाल 8 MB. कोणती कागदपत्रे आवश्यक आहेत हे संबंधित अधिकृत पोर्टलवर तपासा.</div>
+<div class="field" style="margin-top:14px"><label>एक किंवा अनेक कागदपत्रे</label><input type="file" name="documents" id="documents" accept=".pdf,.jpg,.jpeg,.png" multiple><small id="fileCount" class="muted">अनेक फाइल्स एकाच वेळी निवडता येतील.</small></div>
+<div class="note">ग्राहकाच्या स्पष्ट संमतीनेच कागदपत्रे अपलोड करा. OTP, पासवर्ड, बँक PIN किंवा पूर्ण कार्ड/खाते गोपनीय माहिती या फॉर्ममध्ये घेऊ नका.</div>
+<label style="display:block;margin:18px 0"><input type="checkbox" required> मी दिलेली माहिती व कागदपत्रे नोंदवण्यास संमती देतो/देते.</label>
+<button class="btn" id="submitBtn" type="submit">Submit Registration</button>
+</form><div class="result" id="created"><h3>नोंदणी यशस्वी!</h3><p>Application Number:</p><strong id="appNo"></strong><p>पुन्हा अर्ज शोधण्यासाठी सुरक्षित PIN:</p><strong id="pin"></strong><p class="muted">हे दोन्ही क्रमांक ग्राहकाला द्या आणि सुरक्षित ठेवा.</p></div><p id="regError" class="error"></p>
+</div></section><p class="muted" style="text-align:center">ही Digital Service Center ची ग्राहक माहिती नोंदणी सुविधा आहे; ती संबंधित सरकारी पोर्टल नाही. अधिकृत अर्ज, शुल्क किंवा लाभासाठी संबंधित अधिकृत वेबसाइट वापरा.</p></main>
+<script>
+const params=new URLSearchParams(location.search), service=params.get('service')||'Service';
+document.getElementById('pageTitle').textContent=service+' – Registration Form';
+document.getElementById('formTitle').textContent=service+' Registration Form';
+document.getElementById('serviceName').value=service;
+const files=document.getElementById('documents');
+files.addEventListener('change',()=>{const a=[...files.files];document.getElementById('fileCount').textContent=a.length+' फाइल निवडल्या';if(a.length>10||a.some(f=>f.size>8*1024*1024))alert('कमाल 10 फाइल्स आणि प्रत्येक फाइल 8 MB पर्यंत असावी.');});
+document.getElementById('regForm').addEventListener('submit',async e=>{e.preventDefault();const b=document.getElementById('submitBtn');b.disabled=true;b.textContent='सेव्ह होत आहे...';document.getElementById('regError').textContent='';try{const r=await fetch('/api/service/register',{method:'POST',body:new FormData(e.target)});const d=await r.json();if(!r.ok)throw new Error(d.error||'अर्ज सेव्ह झाला नाही');document.getElementById('appNo').textContent=d.applicationNumber;document.getElementById('pin').textContent=d.accessPin;document.getElementById('created').style.display='block';e.target.reset();document.getElementById('serviceName').value=service;document.getElementById('created').scrollIntoView({behavior:'smooth'});}catch(err){document.getElementById('regError').textContent=err.message;}finally{b.disabled=false;b.textContent='Submit Registration';}});
+</script></body></html>
