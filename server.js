@@ -21,6 +21,18 @@ async function initDb() {
     email TEXT, dob DATE, gender TEXT, address TEXT NOT NULL, city TEXT, state TEXT,
     pincode VARCHAR(6), application_type TEXT, created_at TIMESTAMPTZ DEFAULT NOW()
   )`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS service_registrations (
+    id BIGSERIAL PRIMARY KEY, application_no VARCHAR(48) UNIQUE NOT NULL,
+    pin_hash TEXT NOT NULL, service_name TEXT NOT NULL, full_name TEXT NOT NULL,
+    mobile VARCHAR(10) NOT NULL, email TEXT, dob DATE, reference_number TEXT,
+    location TEXT, address TEXT NOT NULL, notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+  )`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS service_documents (
+    id BIGSERIAL PRIMARY KEY, registration_id BIGINT REFERENCES service_registrations(id) ON DELETE CASCADE,
+    original_name TEXT NOT NULL, mime_type TEXT NOT NULL, file_data BYTEA NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+  )`);
   await pool.query(`CREATE TABLE IF NOT EXISTS passport_documents (
     id BIGSERIAL PRIMARY KEY, application_id BIGINT REFERENCES passport_applications(id) ON DELETE CASCADE,
     original_name TEXT NOT NULL, mime_type TEXT NOT NULL, file_data BYTEA NOT NULL,
@@ -29,6 +41,30 @@ async function initDb() {
 }
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/health', (req,res)=>res.json({ok:true}));
+app.post('/api/service/register', upload.array('documents',10), async (req,res) => {
+  if (!dbReady) return res.status(503).json({error:'डेटाबेस जोडणी पूर्ण झालेली नाही. कृपया नंतर प्रयत्न करा.'});
+  const {serviceName,fullName,mobile,email,dob,referenceNumber,location,address,notes}=req.body;
+  if(!serviceName||!fullName||!/^[0-9]{10}$/.test(mobile||'')||!address)
+    return res.status(400).json({error:'सेवेचे नाव, पूर्ण नाव, योग्य 10 अंकी मोबाईल नंबर आणि पत्ता आवश्यक आहे.'});
+  const appNo='DSC-SVC-'+new Date().getFullYear()+'-'+crypto.randomBytes(4).toString('hex').toUpperCase();
+  const pin=String(crypto.randomInt(100000,1000000));
+  const client=await pool.connect();
+  try{
+    await client.query('BEGIN');
+    const saved=await client.query(
+      `INSERT INTO service_registrations(application_no,pin_hash,service_name,full_name,mobile,email,dob,reference_number,location,address,notes)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
+      [appNo,hashPin(pin),serviceName.trim(),fullName.trim(),mobile,email||null,dob||null,referenceNumber||null,location||null,address.trim(),notes||null]
+    );
+    for(const file of(req.files||[])) await client.query(
+      'INSERT INTO service_documents(registration_id,original_name,mime_type,file_data) VALUES($1,$2,$3,$4)',
+      [saved.rows[0].id,file.originalname,file.mimetype,file.buffer]
+    );
+    await client.query('COMMIT');
+    res.status(201).json({applicationNumber:appNo,accessPin:pin,documents:(req.files||[]).length});
+  }catch(e){await client.query('ROLLBACK');console.error('service registration failed');res.status(500).json({error:'नोंदणी सेव्ह करता आली नाही. पुन्हा प्रयत्न करा.'});}
+  finally{client.release();}
+});
 app.post('/api/passport/register', upload.array('documents',10), async (req,res) => {
   if (!dbReady) return res.status(503).json({error:'डेटाबेस अजून जोडलेला नाही. कृपया कार्यालयाशी संपर्क साधा.'});
   const {fullName,mobile,email,dob,gender,address,city,state,pincode,applicationType} = req.body;
